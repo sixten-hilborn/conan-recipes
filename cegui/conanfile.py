@@ -45,9 +45,11 @@ class CeguiConan(ConanFile):
 
     # Use version ranges for dependencies unless there's a reason not to
     requires = (
-        "freetype/2.11.1",
-        "libxml2/2.9.10",
+        "freetype/2.15.0",
+        "libxml2/2.15.4",
     )
+
+    exports_sources = ["patches/**"]
 
     short_paths = True
 
@@ -60,23 +62,21 @@ class CeguiConan(ConanFile):
         if self.options.with_ogre:
             self.requires("ogre/1.11.6@sixten-hilborn/stable")
         if self.options.with_ois:
-            self.requires("ois/1.5")
+            self.requires("ois/1.5.1")
         if self.options.with_sdl:
-            self.requires("sdl/2.28.3")
-            self.requires("sdl_image/2.0.5")
+            self.requires("sdl/2.32.10")
+            self.requires("sdl_image/2.8.12")
         else:
             self.requires("freeimage/3.18.0")
         if self.options.with_opengl or self.options.with_opengl3 or self.options.with_opengles:
             self.requires("glew/2.2.0", transitive_headers=True)
-            self.requires("glm/0.9.9.8")
-            # self.requires("glfw/3.3.2")  # only used for samples, not needed for library
+            self.requires("glm/1.0.3")
+            # self.requires("glfw/3.4")  # only used for samples, not needed for library
 
 
     def source(self):
         commit_id = 'c288602aa95affdab831468ba0a2b34fa1751a6a'
         get(self, f"https://github.com/cegui/cegui/archive/{commit_id}.zip", strip_root=True)
-
-        self._apply_patches('patches', self.source_folder)
 
     def generate(self):
         tc = CMakeToolchain(self)
@@ -96,15 +96,6 @@ class CeguiConan(ConanFile):
         if not self.options.shared:
             tc.variables['CEGUI_BUILD_STATIC_CONFIGURATION'] = True
             tc.variables['CEGUI_BUILD_STATIC_FACTORY_MODULE'] = self.options.build_static_factory_module
-        # Help CMake find the libxml2 library file
-        libxml2 = self.dependencies["libxml2"]
-        if libxml2.cpp_info.libs[0].endswith('_a'):
-            fileext = '.lib' if self.settings.os == 'Windows' else '.a'
-            tc.variables['LIBXML2_LIBRARIES'] = os.path.join(
-                libxml2.package_path,
-                libxml2.cpp_info.libdirs[0],
-                libxml2.cpp_info.libs[0]+fileext
-            ).replace('\\', '/')
         # Help CMake find OGRE
         if self.options.with_ogre:
             tc.variables['OGRE_HOME'] = self.dependencies["ogre"].package_path.as_posix()
@@ -114,6 +105,8 @@ class CeguiConan(ConanFile):
         deps.generate()
 
     def build(self):
+        self._apply_patches('patches', self.source_folder)
+
         if not self.options.with_ois:
             replace_in_file(self, f'{self.source_folder}/CMakeLists.txt', 'find_package(OIS)', '')
 
@@ -129,6 +122,10 @@ class CeguiConan(ConanFile):
             find_package(OGRE)
         endif()
         if(NOT ${OGRE_FOUND})''')
+
+        # Help CMake find the libxml2 library file
+        replace_in_file(self, f'{self.source_folder}/CMakeLists.txt', 'find_package(LibXml2)', 'find_package(libxml2 REQUIRED)')
+        replace_in_file(self, f'{self.source_folder}/CMakeLists.txt', '${LIBXML2_FOUND}', '${libxml2_FOUND}')
 
         # Remove VS snprintf workaround
         if self.settings.compiler == 'msvc' and int(str(self.settings.compiler.version)) >= 14:
