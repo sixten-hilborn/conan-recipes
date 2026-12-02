@@ -62,6 +62,7 @@ class SdlGpuConan(ConanFile):
         tc.variables["SDL_gpu_BUILD_STATIC"] = not self.options.shared
         tc.variables["SDL_gpu_USE_SDL1"] = self._use_sdl1
         tc.variables["SDL_gpu_DISABLE_GLES_1"] = True
+        tc.cache_variables["CMAKE_POLICY_VERSION_MINIMUM"] = "3.5" # CMake 4 support
         tc.generate()
 
         deps = CMakeDeps(self)

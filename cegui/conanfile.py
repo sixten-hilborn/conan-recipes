@@ -99,6 +99,7 @@ class CeguiConan(ConanFile):
         # Help CMake find OGRE
         if self.options.with_ogre:
             tc.variables['OGRE_HOME'] = self.dependencies["ogre"].package_path.as_posix()
+        tc.cache_variables["CMAKE_POLICY_VERSION_MINIMUM"] = "3.5" # CMake 4 support
         tc.generate()
 
         deps = CMakeDeps(self)
