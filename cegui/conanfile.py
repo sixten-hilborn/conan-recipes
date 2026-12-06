@@ -85,14 +85,45 @@ class CeguiConan(ConanFile):
         tc.variables['CEGUI_BUILD_PYTHON_MODULES'] = False
         tc.variables['CEGUI_BUILD_APPLICATION_TEMPLATES'] = False
         tc.variables['CEGUI_HAS_FREETYPE'] = True
+        tc.variables['CEGUI_BUILD_XMLPARSER_EXPAT'] = False
+        tc.variables['CEGUI_BUILD_XMLPARSER_XERCES'] = False
+        tc.variables['CEGUI_BUILD_XMLPARSER_LIBXML2'] = True
+        tc.variables['CEGUI_BUILD_XMLPARSER_RAPIDXML'] = False
+        tc.variables['CEGUI_BUILD_XMLPARSER_TINYXML'] = False
+        tc.variables['CEGUI_BUILD_XMLPARSER_TINYXML2'] = False
+
         tc.variables['CEGUI_OPTION_DEFAULT_IMAGECODEC'] = 'SDL2ImageCodec' if self.options.with_sdl else 'FreeImageImageCodec'
+        tc.variables['CEGUI_BUILD_IMAGECODEC_SILLY'] = False
+        tc.variables['CEGUI_BUILD_IMAGECODEC_DEVIL'] = False
         tc.variables['CEGUI_BUILD_IMAGECODEC_FREEIMAGE'] = not self.options.with_sdl
+        tc.variables['CEGUI_BUILD_IMAGECODEC_CORONA'] = False
+        tc.variables['CEGUI_BUILD_IMAGECODEC_STB'] = False
+        tc.variables['CEGUI_BUILD_IMAGECODEC_TGA'] = False
+        tc.variables['CEGUI_BUILD_IMAGECODEC_PVR'] = False
         tc.variables['CEGUI_BUILD_IMAGECODEC_SDL2'] = self.options.with_sdl
+
         tc.variables['CEGUI_BUILD_RENDERER_NULL'] = True
-        tc.variables['CEGUI_BUILD_RENDERER_OGRE'] = self.options.with_ogre
         tc.variables['CEGUI_BUILD_RENDERER_OPENGL'] = self.options.with_opengl
         tc.variables['CEGUI_BUILD_RENDERER_OPENGL3'] = self.options.with_opengl3
         tc.variables['CEGUI_BUILD_RENDERER_OPENGLES'] = self.options.with_opengles
+        tc.variables['CEGUI_BUILD_RENDERER_OGRE'] = self.options.with_ogre
+        tc.variables['CEGUI_BUILD_RENDERER_IRRLICHT'] = False
+        tc.variables['CEGUI_BUILD_RENDERER_DIRECTFB'] = False
+        tc.variables['CEGUI_BUILD_RENDERER_DIRECT3D9'] = False
+        tc.variables['CEGUI_BUILD_RENDERER_DIRECT3D10'] = False
+        tc.variables['CEGUI_BUILD_RENDERER_DIRECT3D11'] = False
+
+        tc.variables['CEGUI_BUILD_LUA_MODULE'] = False
+        tc.variables['CEGUI_BUILD_LUA_GENERATOR'] = False
+        tc.variables['CEGUI_BUILD_PYTHON_MODULES'] = False
+
+        tc.variables['CEGUI_USE_FRIBIDI'] = False
+        tc.variables['CEGUI_USE_MINIBIDI'] = False
+
+        tc.variables['CEGUI_BUILD_TESTS'] = False
+        tc.variables['CEGUI_BUILD_PERFORMANCE_TESTS'] = False
+        tc.variables['CEGUI_BUILD_DATAFILES_TEST'] = False
+
         if not self.options.shared:
             tc.variables['CEGUI_BUILD_STATIC_CONFIGURATION'] = True
             tc.variables['CEGUI_BUILD_STATIC_FACTORY_MODULE'] = self.options.build_static_factory_module
@@ -108,8 +139,42 @@ class CeguiConan(ConanFile):
     def build(self):
         self._apply_patches('patches', self.source_folder)
 
-        if not self.options.with_ois:
-            replace_in_file(self, f'{self.source_folder}/CMakeLists.txt', 'find_package(OIS)', '')
+        # Avoid searching for dependencies that don't use
+        self._need_cmake_find_package('PCRE', False)
+        self._need_cmake_find_package('Minizip', False)
+        self._need_cmake_find_package('Fribidi', False)
+        self._need_cmake_find_package('OpenGL', self.options.with_opengl or self.options.with_opengl3 or self.options.with_opengles)
+        self._need_cmake_find_package('GLEW', self.options.with_opengl or self.options.with_opengl3 or self.options.with_opengles)
+        self._need_cmake_find_package('GLM', self.options.with_opengl or self.options.with_opengl3 or self.options.with_opengles)
+        self._need_cmake_find_package('GLFW', False)
+        self._need_cmake_find_package('GLFW3', False)
+        self._need_cmake_find_package('SDL2', self.options.with_sdl)
+        self._need_cmake_find_package('SDL2_image', self.options.with_sdl)
+        self._need_cmake_find_package('SFML', False)
+        self._need_cmake_find_package('DirectXSDK', False)
+        self._need_cmake_find_package('D3DX11Effects', False)
+        self._need_cmake_find_package('Irrlicht', False)
+        self._need_cmake_find_package('OIS', self.options.with_ois)
+        self._need_cmake_find_package('DirectFB', False)
+        self._need_cmake_find_package('Epoxy', False)
+        self._need_cmake_find_package('OpenGLES', self.options.with_opengles)
+        self._need_cmake_find_package('EXPAT', False)
+        self._need_cmake_find_package('XercesC', False)
+        self._need_cmake_find_package('TinyXML', False)
+        self._need_cmake_find_package('TinyXML2', False)
+        self._need_cmake_find_package('RapidXML', False)
+        self._need_cmake_find_package('DevIL', False)
+        self._need_cmake_find_package('FreeImage', not self.options.with_sdl)
+        self._need_cmake_find_package('SILLY', False)
+        self._need_cmake_find_package('Corona', False)
+        self._need_cmake_find_package('PVRTools', False)
+        self._need_cmake_find_package('Lua51', False)
+        self._need_cmake_find_package('TOLUAPP', False)
+        self._need_cmake_find_package('PythonInterp', False)
+        self._need_cmake_find_package('PythonVersion', False)
+        self._need_cmake_find_package('Boost', False)
+        self._need_cmake_find_package('Doxygen', False)
+        self._need_cmake_find_package('GTK2', False)
 
         replace_in_file(self, f'{self.source_folder}/CMakeLists.txt', 'if(${OGRE_FOUND})', '''if(${OGRE_FOUND})
         if(NOT DEFINED CEGUI_FOUND_OGRE_VERSION_MAJOR)
@@ -201,3 +266,17 @@ class CeguiConan(ConanFile):
             f'cegui_add_dependency({target} {new_name}'
         )
 
+    def _need_cmake_find_package(self, package_name, flag = False, relative_file = 'CMakeLists.txt'):
+        if flag:
+            replace_in_file(self, f'{self.source_folder}/{relative_file}',
+                f'find_package({package_name})',
+                f'find_package({package_name} REQUIRED)'
+            )
+        else:
+            self._comment_out(relative_file, f'find_package({package_name}')
+
+    def _comment_out(self, relative_file, line_to_comment):
+        replace_in_file(self, f'{self.source_folder}/{relative_file}',
+            line_to_comment,
+            f'#{line_to_comment}'
+        )
