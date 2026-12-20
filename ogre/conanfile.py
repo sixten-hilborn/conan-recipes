@@ -31,7 +31,6 @@ class OgreConan(ConanFile):
         "with_plugin_octree": [True, False],
         "with_plugin_pfx": [True, False],
         "with_plugin_pcz": [True, False],
-        "with_plugin_cg": [True, False],
         "with_component_paging": [True, False],
         "with_component_meshlodgenerator": [True, False],
         "with_component_terrain": [True, False],
@@ -55,7 +54,6 @@ class OgreConan(ConanFile):
         "with_plugin_octree": True,
         "with_plugin_pfx": True,
         "with_plugin_pcz": True,
-        "with_plugin_cg": True,
         "with_component_paging": True,
         "with_component_meshlodgenerator": True,
         "with_component_terrain": True,
@@ -91,15 +89,9 @@ class OgreConan(ConanFile):
             if self.options.with_rendersystem_d3d11 == None:
                 self.options.with_rendersystem_d3d11 = False
 
-    def configure(self):
-        if 'x86' not in str(self.settings.arch):  # Ogre's CMake file contains this condition: "Cg_FOUND;NOT APPLE_IOS;NOT WINDOWS_STORE;NOT WINDOWS_PHONE"
-            self.options.with_plugin_cg = False
-
     def requirements(self):
         self.requires("jasper/4.2.0", override=True)  # fixes msvc build error
 
-        if self.options.with_plugin_cg:
-            self.requires("cg/3.1@sixten-hilborn/stable")
         if self.options.with_component_overlay:
             self.requires("freetype/2.11.1")
         if self.options.with_component_bites and not self.options.with_component_overlay:
@@ -160,7 +152,7 @@ class OgreConan(ConanFile):
         tc.variables['OGRE_BUILD_PLUGIN_OCTREE'] = self.options.with_plugin_octree
         tc.variables['OGRE_BUILD_PLUGIN_PFX'] = self.options.with_plugin_pfx
         tc.variables['OGRE_BUILD_PLUGIN_PCZ'] = self.options.with_plugin_pcz
-        tc.variables['OGRE_BUILD_PLUGIN_CG'] = self.options.with_plugin_cg
+        tc.variables['OGRE_BUILD_PLUGIN_CG'] = False
         tc.variables['OGRE_BUILD_COMPONENT_PAGING'] = self.options.with_component_paging
         tc.variables['OGRE_BUILD_COMPONENT_MESHLODGENERATOR'] = self.options.with_component_meshlodgenerator
         tc.variables['OGRE_BUILD_COMPONENT_TERRAIN'] = self.options.with_component_terrain
@@ -274,8 +266,6 @@ class OgreConan(ConanFile):
             if self._with_opengl():
                 self.cpp_info.libs.append('OgreGLSupport')
 
-            if self.options.with_plugin_cg:
-                self.cpp_info.libs.append('Plugin_CgProgramManager')
             if self.options.with_plugin_bsp:
                 self.cpp_info.libs.append('Plugin_BSPSceneManager')
             if self.options.with_plugin_octree:
