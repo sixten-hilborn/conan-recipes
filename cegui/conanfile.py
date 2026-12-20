@@ -81,6 +81,7 @@ class CeguiConan(ConanFile):
     def generate(self):
         tc = CMakeToolchain(self)
         tc.variables['CMAKE_POSITION_INDEPENDENT_CODE'] = self.options.fPIC
+        tc.variables['CEGUI_MODULE_INSTALL_DIR'] = 'lib'
         tc.variables['CEGUI_SAMPLES_ENABLED'] = False
         tc.variables['CEGUI_BUILD_PYTHON_MODULES'] = False
         tc.variables['CEGUI_BUILD_APPLICATION_TEMPLATES'] = False
