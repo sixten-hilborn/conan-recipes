@@ -1,4 +1,7 @@
 sources:
+  "main.20261220":
+    url: "https://github.com/NVIDIA/stdexec/archive/722c7859f10612b402578dd35f9ae8dcbe3b4569.tar.gz"
+    sha256: "72a293100fbb8659ea577cc9e8129c8519846e66a657d4d95ccc93877c309fd7"
   "main.20260511":
     url: "https://github.com/NVIDIA/stdexec/archive/6d7ad689f4d4831c5136e4abe1c601f9a3b64e43.tar.gz"
     sha256: "1aded329b4ada957b76c748a1057804d3e94c1b2688cb3d0393b655115d1c841"
@@ -8,6 +11,3 @@ sources:
   "main.20250717":
     url: "https://github.com/NVIDIA/stdexec/archive/dd8bd6be263efac9da5bed20caf999e3a112440f.tar.gz"
     sha256: "ea820f11fc50108b6fa182cf9f89619b7e938c1d803b20356871abfa81abbdd8"
-  "main.20240228":
-    url: "https://github.com/NVIDIA/stdexec/archive/af0efa96811682e26c123175746c408fa582dbb1.tar.gz"
-    sha256: "04d1150a6e1ea5344f9ee5d5f317e2bee0f977c148287b1da203c18998496c4e"
